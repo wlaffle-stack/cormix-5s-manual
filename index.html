@@ -308,10 +308,14 @@
     .s3 .score-hdr { background: var(--s3-hdr); }
     .s1 .score-hdr { background: var(--s1-hdr); }
 
+    /* Full uncropped photo container */
     .photo-box {
-      background: #e2e8f0;
-      aspect-ratio: 4 / 3;
+      background: #0f172a;
       width: 100%;
+      height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
       cursor: zoom-in;
       position: relative;
@@ -320,13 +324,25 @@
     .photo-box img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
       transition: transform 0.2s ease;
     }
 
     .photo-box:hover img {
-      transform: scale(1.03);
+      transform: scale(1.02);
+    }
+
+    .zoom-hint {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      pointer-events: none;
     }
 
     .score-text {
@@ -354,16 +370,17 @@
       z-index: 90;
     }
 
-    /* Lightbox modal */
+    /* Lightbox Carousel Modal */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       z-index: 200;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 12px;
+      user-select: none;
     }
 
     .modal.open {
@@ -371,12 +388,14 @@
     }
 
     .modal-inner {
-      max-width: 920px;
+      max-width: 960px;
       width: 100%;
       background: #fff;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      box-shadow: 0 24px 48px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
     }
 
     .modal-top {
@@ -386,40 +405,118 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
+    .modal-top.t5 { background: var(--s5-hdr); }
+    .modal-top.t3 { background: var(--s3-hdr); }
+    .modal-top.t1 { background: var(--s1-hdr); }
+
     .modal-close {
-      background: var(--red);
+      background: rgba(0,0,0,0.35);
       color: #fff;
-      border: none;
+      border: 1px solid rgba(255,255,255,0.4);
       border-radius: 6px;
       padding: 4px 12px;
       font-family: inherit;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
+
+    /* Quick score switcher tabs inside modal */
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-tab {
+      border: none;
+      background: transparent;
+      padding: 9px 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #475569;
+      border-bottom: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .modal-tab.active.tab5 { background: var(--s5-bg); color: var(--s5-hdr); border-bottom-color: var(--s5-border); }
+    .modal-tab.active.tab3 { background: var(--s3-bg); color: var(--s3-hdr); border-bottom-color: var(--s3-border); }
+    .modal-tab.active.tab1 { background: var(--s1-bg); color: var(--s1-hdr); border-bottom-color: var(--s1-border); }
 
     .modal-img-wrap {
       background: #0f172a;
       display: flex;
       align-items: center;
       justify-content: center;
-      max-height: 75vh;
+      height: 62vh;
+      max-height: 620px;
+      position: relative;
       overflow: hidden;
+      touch-action: pan-y;
     }
 
     .modal-img-wrap img {
       max-width: 100%;
-      max-height: 75vh;
+      max-height: 100%;
       object-fit: contain;
     }
 
-    .modal-cap {
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.5);
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: background 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: var(--red);
+    }
+
+    .nav-prev { left: 12px; }
+    .nav-next { right: 12px; }
+
+    .modal-footer {
       padding: 12px 16px;
+      background: #fff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-cap {
       font-size: 14px;
       color: var(--text);
+      flex: 1 1 300px;
+    }
+
+    .swipe-hint {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
     }
 
     @media (max-width: 900px) {
@@ -427,7 +524,10 @@
         grid-template-columns: 1fr;
       }
       .photo-box {
-        aspect-ratio: 16 / 10;
+        height: 260px;
+      }
+      .modal-img-wrap {
+        height: 54vh;
       }
     }
   </style>
@@ -440,7 +540,7 @@
         <span class="brand-badge">CORMIX 5S</span>
         <div>
           <h1 class="brand-title">คู่มือการตรวจ 5ส รายข้อคำถาม (5 - 3 - 1)</h1>
-          <p class="brand-sub">12 ทีมรับผิดชอบ · 60 ข้อคำถาม · คลิกที่รูปเพื่อขยายดูรายละเอียด</p>
+          <p class="brand-sub">12 ทีมรับผิดชอบ · 60 ข้อคำถาม · คลิกรูปเพื่อขยายและเลื่อนปัดซ้าย-ขวาเทียบคะแนน 5 → 3 → 1</p>
         </div>
       </div>
       <div class="search-box">
@@ -481,22 +581,37 @@
 
   <button class="back-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆️ สารบัญ</button>
 
-  <!-- Image Lightbox Modal -->
-  <div id="imgModal" class="modal" onclick="closeModal(event)">
+  <!-- Image Lightbox Carousel Modal -->
+  <div id="imgModal" class="modal" onclick="closeModal()">
     <div class="modal-inner" onclick="event.stopPropagation()">
-      <div class="modal-top">
+      <div id="modalTop" class="modal-top">
         <span id="modalTitle">ตัวอย่างภาพประกอบ</span>
         <button class="modal-close" onclick="closeModal()">ปิด [X]</button>
       </div>
-      <div class="modal-img-wrap">
-        <img id="modalImg" src="" alt="" />
+      <div class="modal-tabs">
+        <button id="tabBtn0" class="modal-tab tab5" onclick="setModalSlide(0)">✅ 5 คะแนน (ดีมาก)</button>
+        <button id="tabBtn1" class="modal-tab tab3" onclick="setModalSlide(1)">⚠️ 3 คะแนน (พอใช้)</button>
+        <button id="tabBtn2" class="modal-tab tab1" onclick="setModalSlide(2)">❌ 1 คะแนน (ปรับปรุง)</button>
       </div>
-      <div id="modalCap" class="modal-cap"></div>
+      <div id="modalSwipeArea" class="modal-img-wrap">
+        <button class="nav-btn nav-prev" onclick="stepModal(-1)" aria-label="รูปก่อนหน้า">‹</button>
+        <img id="modalImg" src="" alt="" />
+        <button class="nav-btn nav-next" onclick="stepModal(1)" aria-label="รูปถัดไป">›</button>
+      </div>
+      <div class="modal-footer">
+        <div id="modalCap" class="modal-cap"></div>
+        <div class="swipe-hint">👈 ปัดซ้าย-ขวา หรือกดปุ่ม ‹ › เพื่อเทียบคะแนน 5 - 3 - 1</div>
+      </div>
     </div>
   </div>
 
   <script>
     const ITEMS = [{"item_no": 1, "team": "Team 1: CS Area / Printer machine room / Marketing Area & Marketing Storage", "members": "Sirachat, Patcharee, Arisa, Setthanat", "subject": "ข้อ 1/5: โต๊ะทำงาน (CS/MKT)", "criteria": "ไม่มีเสื้อคลุม กระเป๋า วางเกะกะบนโต๊ะ/เก้าอี้ (ยกเว้นแขวน/พับเก็บเรียบร้อย)", "score5": "โต๊ะโล่ง เอกสารใส่ถาด ของใช้ส่วนตัวเก็บเข้าลิ้นชักเรียบร้อย", "score3": "มีของใช้ส่วนตัวโผล่มานิดหน่อย ดูรกนิดๆ แต่ไม่ได้น่าเกลียด", "score1": "กองของสุมทับพื้นที่ทำงาน กระเป๋าวาง เสื้อแจ็คเก็ตวางบนโต๊ะ หรือวางบนพื้นชัดเจน", "img5": "q01_s5.jpg", "img3": "q01_s3.jpg", "img1": "q01_s1.jpg"}, {"item_no": 2, "team": "Team 1: CS Area / Printer machine room / Marketing Area & Marketing Storage", "members": "Sirachat, Patcharee, Arisa, Setthanat", "subject": "ข้อ 2/5: เอกสารบนโต๊ะ (CS/MKT)", "criteria": "เอกสารจัดใส่ถาดเป็นระเบียบ ไม่วางแผ่กระจายทับซ้อน", "score5": "กองเอกสารวางเป็นระเบียบมี tray ใส่ ไม่สูงจนจะล้ม หรือใส่แฟ้มมีระบุสันแฟ้มเรียงเป็นระเบียบ โล่ง สะอาด", "score3": "มีกล่อง/เอกสารวางไว้ 1-2 ตั้ง ดูชั่วคราว กองเอกสารไม่เป็นระเบียบบ้าง", "score1": "มีกองกระดาษ แฟ้มเปล่า หรือกล่องพัสดุ วางสุมทิ้งไว้ด้านบนแบบถาวร และไม่เป็นระเบียบ", "img5": "q02_s5.jpg", "img3": "q02_s3.jpg", "img1": "q02_s1.jpg"}, {"item_no": 3, "team": "Team 1: CS Area / Printer machine room / Marketing Area & Marketing Storage", "members": "Sirachat, Patcharee, Arisa, Setthanat", "subject": "ข้อ 3/5: ตู้เบิกอุปกรณ์/เครื่องเขียน", "criteria": "จัดเป็นหมวดหมู่ ปิดกล่องมิดชิด ไม่มีกล่องเปล่า/ซากขยะ", "score5": "จัดเป็นหมวดหมู่ ชัดเจน กล่องปิดสนิท ไม่มีซากกล่องเปล่า", "score3": "ดูรกไปบ้าง แต่ยังพอมองเห็นการจัดกลุ่ม", "score1": "มีการนำกล่องเปล่า ซากบรรจุภัณฑ์ หรือของใช้ส่วนตัวมาซุกซ่อนสุมไว้", "img5": "q03_s5.jpg", "img3": "q03_s3.jpg", "img1": "q03_s1.jpg"}, {"item_no": 4, "team": "Team 1: CS Area / Printer machine room / Marketing Area & Marketing Storage", "members": "Sirachat, Patcharee, Arisa, Setthanat", "subject": "ข้อ 4/5: การจัดการ Marketing Storage", "criteria": "จัดเก็บเป็นหมวดหมู่ ปิดกล่องมิดชิด ไม่วางของสุมบนกล่อง", "score5": "จัดเก็บเรียบร้อยเป็นหมวดหมู่หรือกลุ่ม กล่องปิดสนิท ไม่มีของสุม", "score3": "จัดเก็บเป็นหมวดหมู่หรือกลุ่มแต่ไม่เรียบร้อย", "score1": "วางปะปนไม่เป็นระเบียบ มีขยะ หรือเศษกระดาษหรือของที่ไม่สามารถใช้ได้อยู่ในตู้หรือชั้น", "img5": "q04_s5.jpg", "img3": "q04_s3.jpg", "img1": "q04_s1.jpg"}, {"item_no": 5, "team": "Team 1: CS Area / Printer machine room / Marketing Area & Marketing Storage", "members": "Sirachat, Patcharee, Arisa, Setthanat", "subject": "ข้อ 5/5: บริเวณเครื่องปริ้นเตอร์", "criteria": "บริเวณเครื่องปริ้น ไม่มีกระดาษเสียสุมทิ้งไว้ โล่งสะอาด", "score5": "บริเวณเครื่องปริ้นสะอาดเรียบร้อย กระดาษไม่ล้น ไม่มีกระดาษที่ปริ้นแล้วคาไว้ รวมทั้งวางทิ้งรอบๆ", "score3": "มีกระดาษไม่ล้น กระดาษที่ปริ้นแล้วคาไว้ รวมทั้งวางทิ้งรอบๆ บ้างนิดหน่อย 1-2 จุดแต่ยังเป็นระเบียบ", "score1": "มีกระดาษเสียทิ้งเกลื่อนบนเครื่อง หรือกระดาษร่วงหล่นตามพื้น ไม่เป็นระเบียบ", "img5": "q05_s5.jpg", "img3": "q05_s3.jpg", "img1": "q05_s1.jpg"}, {"item_no": 6, "team": "Team 2: Finance Area / Document Storage & Formular room / Office area 2nd Floor / K.Neerajit room", "members": "Neerajit, Hatsaya, Prapaporn, Tatcha, Khanittiyapa, Pimwipha", "subject": "ข้อ 1/5: โต๊ะทำงาน (Finance/K.Neerajit)", "criteria": "ไม่มีเสื้อคลุม กระเป๋า วางเกะกะบนโต๊ะ/เก้าอี้ (ยกเว้นแขวน/พับเก็บเรียบร้อย)", "score5": "โต๊ะโล่ง เอกสารใส่ถาด ของใช้ส่วนตัวเก็บเข้าลิ้นชักเรียบร้อย", "score3": "มีของใช้ส่วนตัวโผล่มานิดหน่อย ดูรกนิดๆ แต่ไม่ได้น่าเกลียด", "score1": "กองของสุมทับพื้นที่ทำงาน กระเป๋าวาง เสื้อแจ็คเก็ตวางบนโต๊ะ หรือวางบนพื้นชัดเจน", "img5": "q06_s5.jpg", "img3": "q06_s3.jpg", "img1": "q06_s1.jpg"}, {"item_no": 7, "team": "Team 2: Finance Area / Document Storage & Formular room / Office area 2nd Floor / K.Neerajit room", "members": "Neerajit, Hatsaya, Prapaporn, Tatcha, Khanittiyapa, Pimwipha", "subject": "ข้อ 2/5: เอกสารบนโต๊ะ (Finance/K.Neerajit)", "criteria": "เอกสารจัดใส่ถาดเป็นระเบียบ ไม่วางแผ่กระจายทับซ้อน", "score5": "เอกสารทั้งหมดอยู่ใน Tray ซ้อนกันเป็นระเบียบ", "score3": "มีเอกสารวางแหมะทิ้งไว้ 1-2 กอง นอกถาด", "score1": "เอกสารวางแผ่กระจาย สะเปะสะปะ ทับคีย์บอร์ด หรือล้นพื้นที่", "img5": "q07_s5.jpg", "img3": "q07_s3.jpg", "img1": "q07_s1.jpg"}, {"item_no": 8, "team": "Team 2: Finance Area / Document Storage & Formular room / Office area 2nd Floor / K.Neerajit room", "members": "Neerajit, Hatsaya, Prapaporn, Tatcha, Khanittiyapa, Pimwipha", "subject": "ข้อ 3/5: หลังตู้เตี้ย/ตู้เอกสาร", "criteria": "โล่ง สะอาด กองเอกสารวางเป็นระเบียบ ไม่มีกล่องพัสดุสุมทิ้งไว้", "score5": "กองเอกสารวางเป็นระเบียบมี tray ใส่ ไม่สูงจนจะล้ม โล่ง สะอาด", "score3": "มีกล่อง/แฟ้มวางพักไว้ 1-2 ชิ้น ดูชั่วคราว กองเอกสารไม่เป็นระเบียบบ้าง", "score1": "มีกองกระดาษ แฟ้มเปล่า หรือกล่องพัสดุ วางสุมทิ้งไว้ด้านบนแบบถาวร และไม่เป็นระเบียบ", "img5": "q08_s5.jpg", "img3": "q08_s3.jpg", "img1": "q08_s1.jpg"}, {"item_no": 9, "team": "Team 2: Finance Area / Document Storage & Formular room / Office area 2nd Floor / K.Neerajit room", "members": "Neerajit, Hatsaya, Prapaporn, Tatcha, Khanittiyapa, Pimwipha", "subject": "ข้อ 4/5: Document Storage & Formular room", "criteria": "แฟ้มวางเป็นระเบียบ มีสันแฟ้ม และพื้นที่ทางเดินโล่งสะอาด", "score5": "แฟ้มวางเป็นระเบียบ มีสันแฟ้ม และพื้นที่ทางเดินโล่งสะอาด", "score3": "แฟ้มล้มเอียง สันแฟ้มไม่ครบ แต่พื้นที่ทางเดินโล่งสะอาด", "score1": "แฟ้มล้มเอียง สันแฟ้มไม่ครบ พื้นที่ทางเดินมีของวาง ไม่สะอาด", "img5": "q09_s5.jpg", "img3": "q09_s3.jpg", "img1": "q09_s1.jpg"}, {"item_no": 10, "team": "Team 2: Finance Area / Document Storage & Formular room / Office area 2nd Floor / K.Neerajit room", "members": "Neerajit, Hatsaya, Prapaporn, Tatcha, Khanittiyapa, Pimwipha", "subject": "ข้อ 5/5: โถงทำงานชั้น 2 / พื้นที่รับรอง", "criteria": "โต๊ะว่าง ไม่มีของทิ้งไว้ ยกเว้นทิชชู่ และเจลล้างมือ เก้าอี้ดันสอดเข้าใต้โต๊ะ", "score5": "โต๊ะและโซฟาว่างเปล่า เก้าอี้เก็บเข้าที่", "score3": "มีของวางพักไว้เล็กน้อย แต่เก้าอี้เก็บเรียบร้อย", "score1": "มีของ/เอกสารทิ้งไว้บนโต๊ะรับรอง หรือลากเก้าอี้ออกมาแล้วไม่เก็บ", "img5": "q10_s5.jpg", "img3": "q10_s3.jpg", "img1": "q10_s1.jpg"}, {"item_no": 11, "team": "Team 3: โถงชั้น 1 + ห้องน้ำสำนักงาน / HR / MD / Meeting Room 1 & 2", "members": "Tanalak", "subject": "ข้อ 1/5: โถงต้อนรับ/พื้นที่รับรอง", "criteria": "โถงชั้น 1 โล่ง สะอาด ไม่มีพัสดุหรือสิ่งของวางขวางตา", "score5": "โถงต้อนรับสะอาด เป็นระเบียบ", "score3": "มีพัสดุเตรียมส่งวางพักไว้มุมใดมุมหนึ่ง", "score1": "มีพัสดุ กล่อง หรือรองเท้าวางทิ้งไว้เกะกะสายตาแขกผู้มาเยือน", "img5": "q11_s5.jpg", "img3": "q11_s3.jpg", "img1": "q11_s1.jpg"}, {"item_no": 12, "team": "Team 3: โถงชั้น 1 + ห้องน้ำสำนักงาน / HR / MD / Meeting Room 1 & 2", "members": "Tanalak", "subject": "ข้อ 2/5: ห้องประชุม 1 & 2", "criteria": "โต๊ะว่างเปล่า กระดานลบสะอาด เก้าอี้ดันเข้าใต้โต๊ะหลังใช้งาน", "score5": "ห้องประชุมพร้อมใช้งาน โต๊ะโล่ง กระดานสะอาด", "score3": "กระดานมีรอยลบไม่เกลี้ยง หรือเก้าอี้เบี้ยวเล็กน้อย", "score1": "มีขวดน้ำ/เอกสารทิ้งค้าง กระดานไม่ลบ หรือเก้าอี้ไม่ดันเข้าที่", "img5": "q12_s5.jpg", "img3": "q12_s3.jpg", "img1": "q12_s1.jpg"}, {"item_no": 13, "team": "Team 3: โถงชั้น 1 + ห้องน้ำสำนักงาน / HR / MD / Meeting Room 1 & 2", "members": "Tanalak", "subject": "ข้อ 3/5: โต๊ะ HR", "criteria": "เอกสารจัดใส่ถาด ไม่สุมทับซ้อนจนล้นพื้นที่ทำงาน", "score5": "เอกสารจัดใส่ถาดหรือซ้อนเป็นกองเดียวเรียบร้อย", "score3": "มีกองเอกสาร 2-3 กอง แต่ยังพอมีพื้นที่ทำงาน", "score1": "เอกสารวางแผ่กระจายหลายกอง สุมทับซ้อนกันจนล้นพื้นที่ จนไม่มีพื้นที่ทำงาน", "img5": "q13_s5.jpg", "img3": "q13_s3.jpg", "img1": "q13_s1.jpg"}, {"item_no": 14, "team": "Team 3: โถงชั้น 1 + ห้องน้ำสำนักงาน / HR / MD / Meeting Room 1 & 2", "members": "Tanalak", "subject": "ข้อ 4/5: โต๊ะ MD", "criteria": "เอกสารจัดใส่ถาด ไม่สุมทับซ้อนจนล้นพื้นที่ทำงาน", "score5": "เอกสารจัดใส่ถาดหรือซ้อนเป็นกองเดียวเรียบร้อย", "score3": "มีกองเอกสาร 2-3 กอง แต่ยังพอมีพื้นที่ทำงาน", "score1": "เอกสารวางแผ่กระจายหลายกอง สุมทับซ้อนกันจนล้นพื้นที่ จนไม่มีพื้นที่ทำงาน", "img5": "q14_s5.jpg", "img3": "q14_s3.jpg", "img1": "q14_s1.jpg"}, {"item_no": 15, "team": "Team 3: โถงชั้น 1 + ห้องน้ำสำนักงาน / HR / MD / Meeting Room 1 & 2", "members": "Tanalak", "subject": "ข้อ 5/5: ห้องน้ำสำนักงาน", "criteria": "ห้องน้ำสำนักงาน สะอาด แห้ง ถังขยะไม่ล้น ไม่มีกลิ่นไม่พึงประสงค์", "score5": "ห้องน้ำสะอาด แห้ง ขยะไม่ล้น", "score3": "ถังขยะค่อนข้างเต็ม หรืออ่างล้างมือมีรอยน้ำนิดหน่อย", "score1": "ห้องน้ำสกปรก ถังขยะล้น ทิชชู่ทิ้งเรี่ยราด หรือมีกลิ่นเหม็น", "img5": "q15_s5.jpg", "img3": "q15_s3.jpg", "img1": "q15_s1.jpg"}, {"item_no": 16, "team": "Team 4: Canteen 1st Floor / Production Office", "members": "Production Mgr , Natcha", "subject": "ข้อ 1/5: โต๊ะทำงาน (Production Office)", "criteria": "ไม่มีเสื้อคลุม กระเป๋า วางเกะกะบนโต๊ะ/เก้าอี้ (ยกเว้นแขวน/พับเก็บเรียบร้อย)", "score5": "โต๊ะโล่ง เอกสารใส่ถาด ของใช้ส่วนตัวเก็บเข้าลิ้นชักเรียบร้อย", "score3": "มีของใช้ส่วนตัวโผล่มานิดหน่อย ดูรกนิดๆ แต่ไม่ได้น่าเกลียด", "score1": "กองของสุมทับพื้นที่ทำงาน กระเป๋าวาง เสื้อแจ็คเก็ตวางบนโต๊ะ หรือวางบนพื้นชัดเจน", "img5": "q16_s5.jpg", "img3": "q16_s3.jpg", "img1": "q16_s1.jpg"}, {"item_no": 17, "team": "Team 4: Canteen 1st Floor / Production Office", "members": "Production Mgr , Natcha", "subject": "ข้อ 2/5: การจัดการเอกสาร (Production Office)", "criteria": "เอกสารจัดใส่ถาดเป็นระเบียบ ไม่แผ่กระจายทับซ้อนกันจนรก", "score5": "เอกสารจัดใส่ถาดเป็นระเบียบ", "score3": "มีเอกสารวางนอกถาด 1-2 กอง", "score1": "เอกสารวางแผ่กระจาย ทับซ้อนกันจนรกพื้นที่ทำงาน", "img5": "q17_s5.jpg", "img3": "q17_s3.jpg", "img1": "q17_s1.jpg"}, {"item_no": 18, "team": "Team 4: Canteen 1st Floor / Production Office", "members": "Production Mgr , Natcha", "subject": "ข้อ 3/5: การจัดการตู้ (Production Office)", "criteria": "จัดเก็บเป็นหมวดหมู่ จัดเรียงอุปกรณ์ต่างๆเรียบร้อย", "score5": "จัดเก็บเป็นหมวดหมู่ จัดเรียงอุปกรณ์ต่างๆเรียบร้อย", "score3": "จัดเก็บเป็นหมวดหมู่หรือกลุ่มแต่ไม่เรียบร้อย", "score1": "วางปะปนไม่เป็นระเบียบ มีขยะ หรือเศษกระดาษหรือของที่ไม่สามารถใช้ได้อยู่ในตู้หรือชั้น", "img5": "q18_s5.jpg", "img3": "q18_s3.jpg", "img1": "q18_s1.jpg"}, {"item_no": 19, "team": "Team 4: Canteen 1st Floor / Production Office", "members": "Production Mgr , Natcha", "subject": "ข้อ 4/5: โต๊ะทานข้าว / ชั้นต่างๆ หลังตู้ (Canteen)", "criteria": "โต๊ะทานข้าวสะอาด เช็ดเรียบร้อย ไม่มีเศษอาหารหรือของใช้ส่วนตัวทิ้งค้าง", "score5": "โต๊ะทานข้าวสะอาด ว่างเปล่า ชั้นต่างๆ หลังตู้เป็นระเบียบไม่มีคราบหก", "score3": "มีคราบเล็กน้อย หรือเก้าอี้ไม่เป็นระเบียบ", "score1": "มีเศษอาหาร ขยะ หรือของใช้ส่วนตัวทิ้งค้างไว้บนโต๊ะ", "img5": "q19_s5.jpg", "img3": "q19_s3.jpg", "img1": "q19_s1.jpg"}, {"item_no": 20, "team": "Team 4: Canteen 1st Floor / Production Office", "members": "Production Mgr , Natcha", "subject": "ข้อ 5/5: ความสะอาดทั่วไป/ถังขยะ (Canteen)", "criteria": "ถังขยะในแคนทีนไม่ล้น ทางเดินโล่ง 100%", "score5": "ถังขยะว่าง ทางเดินโล่งปลอดภัย", "score3": "ถังขยะเกือบเต็ม แต่ไม่ล้น", "score1": "ถังขยะล้น หรือมีขยะทิ้งเรี่ยราดตามพื้นแคนทีน", "img5": "q20_s5.jpg", "img3": "q20_s3.jpg", "img1": "q20_s1.jpg"}, {"item_no": 21, "team": "Team 5: QC Office / QC & Product development / Wet area / Retain sample room", "members": "Parag, Sofwan, Niwet, Suchart", "subject": "ข้อ 1/5: หลังตู้เหล็ก/ล็อกเกอร์", "criteria": "โล่ง สะอาด ห้ามวางถุงพลาสติก ถุงตัวอย่าง กล่องลัง สุมทิ้งไว้เด็ดขาด", "score5": "หลังตู้โล่ง สะอาด 100%", "score3": "มีของวางพักชั่วคราว 1-2 ชิ้น", "score1": "มีการนำถุงพลาสติก ถุงตัวอย่าง หรือกล่องพัสดุ มาวางสุมทิ้งไว้", "img5": "q21_s5.jpg", "img3": "q21_s3.jpg", "img1": "q21_s1.jpg"}, {"item_no": 22, "team": "Team 5: QC Office / QC & Product development / Wet area / Retain sample room", "members": "Parag, Sofwan, Niwet, Suchart", "subject": "ข้อ 2/5: ซิงก์ล้าง/พื้นที่เปียก (Wet area)", "criteria": "ไม่พบบีกเกอร์/เครื่องแก้ว แช่ทิ้งไว้โดยไม่ล้างหลังใช้งาน", "score5": "อ่างล้างว่างเปล่า อุปกรณ์ล้างและคว่ำเก็บเรียบร้อย", "score3": "มีบีกเกอร์เพิ่งใช้งานเสร็จวางแช่ไว้ (น้ำยังไม่แห้ง)", "score1": "บีกเกอร์มีคราบเคมีฝังแน่น แช่ทิ้งไว้เต็มอ่าง ขยะเต็มซิงก์", "img5": "q22_s5.jpg", "img3": "q22_s3.jpg", "img1": "q22_s1.jpg"}, {"item_no": 23, "team": "Team 5: QC Office / QC & Product development / Wet area / Retain sample room", "members": "Parag, Sofwan, Niwet, Suchart", "subject": "ข้อ 3/5: โต๊ะทดลอง/เคาน์เตอร์", "criteria": "สะอาด (ไม่ใช้หนังสือพิมพ์ปูรองทิ้งไว้) หมวกเซฟตี้เก็บเข้าที่ ไม่วางเกะกะพื้นที่ทำงานบนโต๊ะ", "score5": "โต๊ะทดลองสะอาด แห้ง ไม่มีของเกะกะ", "score3": "มีคราบเล็กน้อยจากการทำงาน หรือหมวกเซฟตี้วางมุมโต๊ะ", "score1": "ใช้หนังสือพิมพ์ปูรองทิ้งไว้จนดูสกปรก หรือมีหมวกเซฟตี้/ของใช้ส่วนตัววางทิ้งไว้บนโต๊ะทดลอง", "img5": "q23_s5.jpg", "img3": "q23_s3.jpg", "img1": "q23_s1.jpg"}, {"item_no": 24, "team": "Team 5: QC Office / QC & Product development / Wet area / Retain sample room", "members": "Parag, Sofwan, Niwet, Suchart", "subject": "ข้อ 4/5: ตู้หรือชั้นเก็บกล่องเก็บตัวอย่าง (Retain)", "criteria": "กล่องเรียงเป็นระเบียบ ปิดฝามิดชิด มีป้ายชื่อ ไม่อัดแน่นจนเอียง", "score5": "กล่องเก็บตัวอย่างเรียงเป็นระเบียบ ปิดฝามิดชิด มีป้ายชื่อชัดเจน", "score3": "กล่องเก็บตัวอย่างจัดเรียงแน่นไปบ้าง แต่ยังเป็นระเบียบ", "score1": "กล่องเก็บตัวอย่างปะปนกันมั่ว ไม่มีป้ายชื่อ เปิดฝาทิ้งไว้ หรืออัดแน่นจนจะล้มออกมา", "img5": "q24_s5.jpg", "img3": "q24_s3.jpg", "img1": "q24_s1.jpg"}, {"item_no": 25, "team": "Team 5: QC Office / QC & Product development / Wet area / Retain sample room", "members": "Parag, Sofwan, Niwet, Suchart", "subject": "ข้อ 5/5: พื้นทางเดินห้องทดลอง & ห้องเก็บตัวอย่าง", "criteria": "พื้นโล่ง ไม่มีสิ่งกีดขวางทางเดิน ไม่พบของวางนอกเหนือจากพื้นที่กำหนด", "score5": "พื้นทางเดินทั้งหมดโล่ง และไม่มีของวางนอกพื้นที่กำหนด", "score3": "พื้นทางเดินโล่ง แต่มีของวางนอกพื้นที่กำหนดชั่วคราว", "score1": "พื้นทางเดินมีสิ่งกีดขวาง มีของวางนอกพื้นที่กำหนด", "img5": "q25_s5.jpg", "img3": "q25_s3.jpg", "img1": "q25_s1.jpg"}, {"item_no": 26, "team": "Team 6: Technical Service Room 1&2 / Technical Office / Demo Area", "members": "Parinyabhorn, Nongnuchamas, Naret, Siwilat, Aphiwat, Khachonsak, Kriatklao", "subject": "ข้อ 1/5: โต๊ะทำงาน (Tech office)", "criteria": "ไม่มีเสื้อคลุม กระเป๋า วางเกะกะบนโต๊ะ/เก้าอี้ (ยกเว้นแขวน/พับเก็บเรียบร้อย)", "score5": "โต๊ะโล่ง เอกสารใส่ถาด ของใช้ส่วนตัวเก็บเข้าลิ้นชักเรียบร้อย", "score3": "มีของใช้ส่วนตัวโผล่มานิดหน่อย ดูรกนิดๆ แต่ไม่ได้น่าเกลียด", "score1": "กองของสุมทับพื้นที่ทำงาน กระเป๋าวาง เสื้อแจ็คเก็ตวางบนโต๊ะ หรือวางบนพื้นชัดเจน", "img5": "q26_s5.jpg", "img3": "q26_s3.jpg", "img1": "q26_s1.jpg"}, {"item_no": 27, "team": "Team 6: Technical Service Room 1&2 / Technical Office / Demo Area", "members": "Parinyabhorn, Nongnuchamas, Naret, Siwilat, Aphiwat, Khachonsak, Kriatklao", "subject": "ข้อ 2/5: ความสะอาด (Tech Service Room 1&2)", "criteria": "โต๊ะ ชั้นและพื้น ไม่มีคราบผงสี ผงเคมี หรือคราบน้ำมัน หกเลอะเทอะฝังลึก", "score5": "โต๊ะ ชั้นและพื้นสะอาด แห้ง", "score3": "มีฝุ่นผงเล็กน้อยจากการทำงานปัจจุบัน", "score1": "มีคราบผงสี หรือคราบสารเคมี หกเลอะเทอะสะสมฝังลึก", "img5": "q27_s5.jpg", "img3": "q27_s3.jpg", "img1": "q27_s1.jpg"}, {"item_no": 28, "team": "Team 6: Technical Service Room 1&2 / Technical Office / Demo Area", "members": "Parinyabhorn, Nongnuchamas, Naret, Siwilat, Aphiwat, Khachonsak, Kriatklao", "subject": "ข้อ 3/5: เครื่องมือวัด/อุปกรณ์", "criteria": "ปิดเครื่อง/ถอดปลั๊กเมื่อไม่ใช้งาน สะอาด ไม่มีฝุ่นเกาะ และมีการจัดเก็บแยกประเภทชัดเจน มีป้ายกำกับ", "score5": "เครื่องมือวัดสะอาด ปิดสวิตช์/ถอดปลั๊กหลังใช้งาน แยกประเภท และมีป้ายกำกับ", "score3": "มีฝุ่นเกาะเล็กน้อย มีของจัดเก็บไม่ถูกตามป้ายกำกับบ้าง", "score1": "เครื่องมือวัดสกปรกมาก หรือเปิดสวิตช์ทิ้งไว้เมื่อไม่ได้ใช้งาน กล่องไม่มีป้ายติดกำกับ และจัดเก็บผิดกล่อง", "img5": "q28_s5.jpg", "img3": "q28_s3.jpg", "img1": "q28_s1.jpg"}, {"item_no": 29, "team": "Team 6: Technical Service Room 1&2 / Technical Office / Demo Area", "members": "Parinyabhorn, Nongnuchamas, Naret, Siwilat, Aphiwat, Khachonsak, Kriatklao", "subject": "ข้อ 5/5: เต็นท์ Technic", "criteria": "โล่ง 100% ไม่มีถังเคมี ลัง หรือรถแฮนด์พาเลทจอดขวางทาง วัสดุวางบนชั้น หรือพาเลทเป็นระเบียบ", "score5": "ทางเดินโล่ง 100% ปลอดภัย อุปกรณ์ถูกจัดเก็บตามที่มีป้ายกำกับหรือพื้นที่ที่กำหนด", "score3": "มีกล่อง/ถังล้ำเส้นทางเดินเล็กน้อย แต่ยังเดินได้ มีของจัดเก็บไม่ถูกตามป้ายกำกับบ้าง", "score1": "มีถังเคมี ลัง หรือรถแฮนด์พาเลท จอดขวางทางเดินหลัก ไม่วางตามที่กำหนด จัดเก็บไม่ถูกตามที่กำกับไว้", "img5": "q29_s5.jpg", "img3": "q29_s3.jpg", "img1": "q29_s1.jpg"}, {"item_no": 30, "team": "Team 7: Maintenance Room", "members": "Apiwut", "subject": "ข้อ 1/5: โต๊ะช่าง/โต๊ะทำงาน การจัดการเอกสาร", "criteria": "ไม่มีเสื้อคลุม กระเป๋า วางเกะกะบนโต๊ะ/เก้าอี้ (ยกเว้นแขวน/พับเก็บเรียบร้อย)", "score5": "โต๊ะโล่ง เอกสารใส่ถาด ของใช้ส่วนตัวเก็บเข้าลิ้นชักเรียบร้อย", "score3": "มีของใช้ส่วนตัวโผล่มานิดหน่อย ดูรกนิดๆ แต่ไม่ได้น่าเกลียด", "score1": "กองของสุมทับพื้นที่ทำงาน กระเป๋าวาง เสื้อแจ็คเก็ตวางบนโต๊ะ หรือวางบนพื้นชัดเจน", "img5": "q30_s5.jpg", "img3": "q30_s3.jpg", "img1": "q30_s1.jpg"}, {"item_no": 31, "team": "Team 6: Technical Service Room 1&2 / Technical Office / Demo Area", "members": "Parinyabhorn, Nongnuchamas, Naret, Siwilat, Aphiwat, Khachonsak, Kriatklao", "subject": "ข้อ 4/5: พื้นที่สาธิต (Demo Area)", "criteria": "ทำความสะอาดหลังใช้งาน ไม่มีซากชิ้นงาน ถุงเคมีเปล่า หรือเศษวัสดุทิ้งสุม", "score5": "พื้นที่สาธิตสะอาด เป็นระเบียบ เก็บเศษวัสดุเรียบร้อย", "score3": "มีเศษวัสดุเล็กน้อยหลังการสาธิต ถูกทิ้งไว้ไม่จัดเก็บ", "score1": "มีซากชิ้นงาน ถุงเคมีเปล่า หรือพาเลทหัก ทิ้งสุมในพื้นที่ โดยไม่จัดเก็บเมื่อเสร็จสิ้นงาน", "img5": "q31_s5.jpg", "img3": "q31_s3.jpg", "img1": "q31_s1.jpg"}, {"item_no": 32, "team": "Team 7: Maintenance Room", "members": "Apiwut", "subject": "ข้อ 2/5: โต๊ะช่าง/โต๊ะทำงาน การจัดการเครื่องมือ", "criteria": "จัดอุปกรณ์เป็นระเบียบ ไม่มีเครื่องมือ ซากอะไหล่ หรือกระป๋องสเปรย์สุมทิ้งไว้", "score5": "โต๊ะช่างโล่ง อุปกรณ์เก็บเข้าที่ มีป้ายกำกับสถานะ แดง เขียว เหลือง ชัดเจน", "score3": "มีเครื่องมือวางอยู่เพราะกำลังปฏิบัติงาน แต่วางเกะกะทางเดิน หรือบนโต๊ะ", "score1": "มีคราบน้ำมันสะสมหนา หรือมีเศษวัสดุติดไฟง่ายกองทิ้งไว้", "img5": "q32_s5.jpg", "img3": "q32_s3.jpg", "img1": "q32_s1.jpg"}, {"item_no": 33, "team": "Team 7: Maintenance Room", "members": "Apiwut", "subject": "ข้อ 3/5: ชั้นเก็บเครื่องมือ/อะไหล่", "criteria": "จัดของเป็นหมวดหมู่ ไม่วางปะปน หรือซุกซ่อนขยะไว้ตามซอก", "score5": "อะไหล่/เครื่องมือ จัดเป็นหมวดหมู่ในกล่องหรือชั้น", "score3": "ของในกล่องปะปนกันบ้าง แต่ยังอยู่ในชั้น", "score1": "วางอะไหล่ปะปนกันมั่ว หรือมีการซุกซ่อนขยะ/ของส่วนตัวไว้", "img5": "q33_s5.jpg", "img3": "q33_s3.jpg", "img1": "q33_s1.jpg"}, {"item_no": 34, "team": "Team 7: Maintenance Room", "members": "Apiwut", "subject": "ข้อ 4/5: พื้นห้องและทางเดิน", "criteria": "โล่ง 100% ไม่มีสายไฟ อุปกรณ์ หรือลังกระดาษ ขวางทางเดิน", "score5": "พื้นสะอาด ทางเดินโล่ง 100%", "score3": "มีเครื่องมือ/สายไฟชั่วคราวเพราะกำลังซ่อมงาน", "score1": "มีสายไฟ อุปกรณ์ ซากเครื่องจักร หรือลังกระดาษ ขวางทางเดิน", "img5": "q34_s5.jpg", "img3": "q34_s3.jpg", "img1": "q34_s1.jpg"}, {"item_no": 35, "team": "Team 7: Maintenance Room", "members": "Apiwut", "subject": "ข้อ 5/5: การจัดการของเสีย/อะไหล่เสีย", "criteria": "แยกอะไหล่ดี/เสียชัดเจน ทิ้งลงกระบะ ไม่วางสุมกองกับพื้น", "score5": "อะไหล่เสียถูกแยกทิ้งลงถัง หรือมีกระบะใส่ชัดเจน ติดป้ายกำกับ แดง เหลือง เขียว", "score3": "มีเศษอะไหล่กองรวมกันรอไปทิ้ง ติดป้ายกำกับ แดง เหลือง เขียว", "score1": "อะไหล่พัง เศษเหล็ก วางสุมกองกับพื้น หรือปะปนกับของดี", "img5": "q35_s5.jpg", "img3": "q35_s3.jpg", "img1": "q35_s1.jpg"}, {"item_no": 36, "team": "Team 8: Store - RM + Packaging / ป้อม รปภ. / บริเวณถังน้ำ / ห้องน้ำสโตร์", "members": "Parapat, Yuttana", "subject": "ข้อ 1/5: กฎวางของ No Touch Floor (Store RM)", "criteria": "ถุงวัตถุดิบ/สินค้า ต้องวางบนพาเลท ห้ามสัมผัสพื้นโดยตรงเด็ดขาด", "score5": "ของทุกชิ้นวางบนพาเลท 100%", "score3": "มีการเลื่อนพาเลทแล้วของตกมาโดนพื้น 1-2 ชิ้น", "score1": "วางถุงวัตถุดิบ ถังเคมี หรือสินค้าบนพื้นโดยตรง ไม่มีพาเลท", "img5": "q36_s5.jpg", "img3": "q36_s3.jpg", "img1": "q36_s1.jpg"}, {"item_no": 37, "team": "Team 8: Store - RM + Packaging / ป้อม รปภ. / บริเวณถังน้ำ / ห้องน้ำสโตร์", "members": "Parapat, Yuttana", "subject": "ข้อ 2/5: การซ้อนพาเลท (Store RM)", "criteria": "สินค้าและพาเลทเปล่า/ลังเปล่า ซ้อนเป็นระเบียบ ตั้งตรง ไม่ตั้งพิงเสี่ยงล้ม", "score5": "สินค้าและพาเลทซ้อนตั้งตรง ปลอดภัย", "score3": "พาเลทเอียงเล็กน้อย หรือลังกระดาษพับไม่เรียบร้อย", "score1": "พาเลทไม้เปล่า/ลังเปล่า ตั้งพิงกำแพง หรือซ้อนเอียงเสี่ยงล้ม", "img5": "q37_s5.jpg", "img3": "q37_s3.jpg", "img1": "q37_s1.jpg"}, {"item_no": 38, "team": "Team 8: Store - RM + Packaging / ป้อม รปภ. / บริเวณถังน้ำ / ห้องน้ำสโตร์", "members": "Parapat, Yuttana", "subject": "ข้อ 3/5: โต๊ะเบิกจ่ายหน้าคลัง", "criteria": "เอกสารเป็นระเบียบ ไม่มีเครื่องมือ/หลอดไฟ/ขยะ วางสุมทิ้งไว้", "score5": "โต๊ะเบิกจ่ายเป็นระเบียบ โล่ง", "score3": "มีเอกสารเบิกจ่ายวางรอบนโต๊ะ", "score1": "มีหลอดไฟ เครื่องมือช่าง หรือขยะ วางสุมทิ้งไว้บนโต๊ะ", "img5": "q38_s5.jpg", "img3": "q38_s3.jpg", "img1": "q38_s1.jpg"}, {"item_no": 39, "team": "Team 8: Store - RM + Packaging / ป้อม รปภ. / บริเวณถังน้ำ / ห้องน้ำสโตร์", "members": "Parapat, Yuttana", "subject": "ข้อ 4/5: บริเวณถังน้ำแดง ป้อม รปภ", "criteria": "รอบถังน้ำสีแดงสะอาด ไม่มีพาเลท ถังเคมี หรือเศษวัสดุ ไปวางพักทิ้งไว้", "score5": "ลานรอบถังน้ำสะอาด โล่ง", "score3": "มีใบไม้แห้งเกาะรอบถังน้ำนิดหน่อย", "score1": "มีพาเลท ถังเคมีเปล่า หรือเศษวัสดุก่อสร้าง ไปวางสุมทิ้งไว้", "img5": "q39_s5.jpg", "img3": "q39_s3.jpg", "img1": "q39_s1.jpg"}, {"item_no": 40, "team": "Team 8: Store - RM + Packaging / ป้อม รปภ. / บริเวณถังน้ำ / ห้องน้ำสโตร์", "members": "Parapat, Yuttana", "subject": "ข้อ 5/5: ห้องน้ำสโตร์", "criteria": "ห้องน้ำสโตร์ สะอาด แห้ง ถังขยะไม่ล้น ไม่มีกลิ่นไม่พึงประสงค์", "score5": "ห้องน้ำสะอาด แห้ง ขยะไม่ล้น", "score3": "ถังขยะค่อนข้างเต็ม หรืออ่างล้างมือมีรอยน้ำนิดหน่อย", "score1": "ห้องน้ำสกปรก ถังขยะล้น ทิชชู่ทิ้งเรี่ยราด หรือมีกลิ่นเหม็น", "img5": "q40_s5.jpg", "img3": "q40_s3.jpg", "img1": "q40_s1.jpg"}, {"item_no": 41, "team": "Team 9: Mixing Powder Area / Packing Powder Area / Pump machine room / ห้องน้ำ / ถนน", "members": "Aphichart, Michai, Manop, Somchai, Chueng", "subject": "ข้อ 1/5: ความสะอาดเครื่องจักร (Mixing/Packing)", "criteria": "พื้นรอบเครื่องผสม/แพ็ค ไม่มีฝุ่นผงตกค้างสะสมฝังแน่น (ต้องกวาดหลังใช้งาน)", "score5": "พื้นรอบเครื่องจักรและทางเดินสะอาด กวาดเรียบร้อย ไม่มีคราบฝังแน่น", "score3": "มีฝุ่นผงและเศษวัสดุเล็กน้อยเฉพาะจุด ยังไม่สะสมเป็นบริเวณกว้าง", "score1": "มีผงเคมีสีขาว คราบน้ำมัน หกเลอะเทอะสะสมบนพื้นเป็นบริเวณกว้าง หรือมีขยะอยู่ในพื้นที่ไม่เก็บ", "img5": "q41_s5.jpg", "img3": "q41_s3.jpg", "img1": "q41_s1.jpg"}, {"item_no": 42, "team": "Team 9: Mixing Powder Area / Packing Powder Area / Pump machine room / ห้องน้ำ / ถนน", "members": "Aphichart, Michai, Manop, Somchai, Chueng", "subject": "ข้อ 2/5: กฎเส้นเหลือง (Powder)", "criteria": "ทางเดินหลักและพื้นที่หน้าตู้ไฟ โล่ง 100% ห้ามมีพาเลท/วัตถุดิบขวางเส้น", "score5": "ทางเดิน โล่ง 100% ไม่มีสิ่งของเกินเส้นเหลือง", "score3": "พาเลทล้ำเส้นเหลืองเล็กน้อย (ไม่เกิน 1 ฝ่ามือ) รถยังผ่านได้ หรือมีการวางเกินเส้นเหลืองชั่วคราว", "score1": "วางพาเลททับเส้น หรือวางลังขวางหน้าตู้ไฟ/ทางเดิน จนไม่สามารถขับผ่านได้", "img5": "q42_s5.jpg", "img3": "q42_s3.jpg", "img1": "q42_s1.jpg"}, {"item_no": 43, "team": "Team 9: Mixing Powder Area / Packing Powder Area / Pump machine room / ห้องน้ำ / ถนน", "members": "Aphichart, Michai, Manop, Somchai, Chueng", "subject": "ข้อ 3/5: ถังวัตถุดิบระหว่างงาน (Powder)", "criteria": "ถุงที่พักการใช้งานต้องมัดปากถุง ไม่เปิดอ้าทิ้งไว้ และต้องวางบนพาเลท", "score5": "ถุงวัตถุดิบปิดมิดชิด วางบนพาเลท", "score3": "ปากถุงมัดไม่แน่น หรือวางของเอียง", "score1": "ถุงวัตถุดิบเปิดปากอ้าทิ้งไว้ หรือวางแหมะกับพื้นโดยไม่มีพาเลท", "img5": "q43_s5.jpg", "img3": "q43_s3.jpg", "img1": "q43_s1.jpg"}, {"item_no": 44, "team": "Team 9: Mixing Powder Area / Packing Powder Area / Pump machine room / ห้องน้ำ / ถนน", "members": "Aphichart, Michai, Manop, Somchai, Chueng", "subject": "ข้อ 4/5: ถนนและพื้นที่ส่วนกลาง", "criteria": "ถนนและพื้นที่ส่วนกลาง โล่ง สะอาด ไม่มีพาเลท ถังเคมี ขวางถนน", "score5": "ถนนสะอาด โล่ง สัญจรปลอดภัย", "score3": "มีเศษขยะ เศษพาเลทเล็กน้อยปลิวตามถนน", "score1": "มีพาเลท ลัง หรือถังเคมี วางทิ้งขวางถนนกีดขวางการจราจร พื้นเป็นโคลน", "img5": "q44_s5.jpg", "img3": "q44_s3.jpg", "img1": "q44_s1.jpg"}, {"item_no": 45, "team": "Team 9: Mixing Powder Area / Packing Powder Area / Pump machine room / ห้องน้ำ / ถนน", "members": "Aphichart, Michai, Manop, Somchai, Chueng", "subject": "ข้อ 5/5: ห้องปั๊มลมและห้องน้ำ (Powder)", "criteria": "ห้องปั๊มลมไม่มีของไปซุกซ่อน ห้องน้ำสะอาด ถังขยะไม่ล้น", "score5": "ห้องปั๊มลมและห้องน้ำสะอาด เป็นระเบียบ", "score3": "ห้องปั๊มลมมีของไปวางไว้ชั่วคราว ห้องน้ำพื้นเปียก มีรอยเท้า", "score1": "ห้องปั๊มลมมีของไปซุกซ่อน หรือห้องน้ำสกปรก มีรอยเท้า โถส้วมสกปรก ถังขยะล้น มีของส่วนตัวไปอยู่ในห้องน้ำ", "img5": "q45_s5.jpg", "img3": "q45_s3.jpg", "img1": "q45_s1.jpg"}, {"item_no": 46, "team": "Team 10: Admixture / สวนหลังเต็นท์ / Export Store / เต็นท์เก็บของ", "members": "Nirun, Noppadol, Kritsana, Kongdes, Boorapa", "subject": "ข้อ 1/5: ลาน Admixture", "criteria": "ลานผสม Admixture สะอาด ไม่มีคราบเคมีเหลวเลอะเทอะสะสม", "score5": "ลานผสมสะอาด ภาชนะจัดเรียงเป็นระเบียบ พื้นที่ทำงานโล่ง", "score3": "มีรอยเปื้อนเล็กน้อยบนพื้น/ถัง", "score1": "มีคราบสารเคมีหกเลอะเทอะสะสม หรือถังเคมีเปรอะเปื้อนหนัก", "img5": "q46_s5.jpg", "img3": "q46_s3.jpg", "img1": "q46_s1.jpg"}, {"item_no": 47, "team": "Team 10: Admixture / สวนหลังเต็นท์ / Export Store / เต็นท์เก็บของ", "members": "Nirun, Noppadol, Kritsana, Kongdes, Boorapa", "subject": "ข้อ 2/5: การวางของ (Export Store & เต็นท์)", "criteria": "สินค้าและถังเคมี ซ้อนบนพาเลทเป็นระเบียบ ไม่ล้ำเส้นทางเดินรถโฟล์คลิฟต์", "score5": "สินค้าซ้อนเรียบร้อย ปลอดภัย อยู่ในเส้น", "score3": "พาเลทวางเอียงจากแนวเล็กน้อย ทางเดินยังผ่านได้", "score1": "สินค้าซ้อนเอียงเสี่ยงล้ม หรือยื่นล้ำออกมานอกเส้นทางรถโฟล์คลิฟต์", "img5": "q47_s5.jpg", "img3": "q47_s3.jpg", "img1": "q47_s1.jpg"}, {"item_no": 48, "team": "Team 10: Admixture / สวนหลังเต็นท์ / Export Store / เต็นท์เก็บของ", "members": "Nirun, Noppadol, Kritsana, Kongdes, Boorapa", "subject": "ข้อ 3/5: ของเสียและพาเลทเปล่า", "criteria": "พาเลทเปล่าและวัสดุรอทำลาย ซ้อนเก็บเรียบร้อย ไม่กองสุมล้นขวางทาง", "score5": "พื้นที่สะอาด โล่ง ไม่มีพาเลทเปล่าหรือขยะวางค้าง", "score3": "พาเลทเปล่าพับไม่เรียบร้อย", "score1": "พาเลทเปล่าตั้งพิงสุมกัน หรือขยะ/ของเสียล้นกระบะขวางทาง", "img5": "q48_s5.jpg", "img3": "q48_s3.jpg", "img1": "q48_s1.jpg"}, {"item_no": 49, "team": "Team 10: Admixture / สวนหลังเต็นท์ / Export Store / เต็นท์เก็บของ", "members": "Nirun, Noppadol, Kritsana, Kongdes, Boorapa", "subject": "ข้อ 4/5: สวนหลังเต็นท์", "criteria": "สะอาด ขยะไม่ปลิวไปตกตามสวน/มุมเต็นท์ และไม่มีการนำขยะไปซุกซ่อน", "score5": "สวนสะอาด ไม่มีขยะตกค้าง", "score3": "มีเศษใบไม้ หรือขยะชิ้นเล็กๆ อยู่บ้าง และมีคราบโคลน", "score1": "มีกระดาษ พลาสติกแรป หรือซากวัสดุก่อสร้าง ปลิวไปตกหล่นหรือถูกนำไปทิ้งซุกซ่อน พื้นที่มีคราบโคลน", "img5": "q49_s5.jpg", "img3": "q49_s3.jpg", "img1": "q49_s1.jpg"}, {"item_no": 50, "team": "Team 10: Admixture / สวนหลังเต็นท์ / Export Store / เต็นท์เก็บของ", "members": "Nirun, Noppadol, Kritsana, Kongdes, Boorapa", "subject": "ข้อ 5/5: ความปลอดภัยและทางหนีไฟ", "criteria": "ถังดับเพลิง ตู้คอนโทรลไฟ โล่ง 100% ทางหนีไฟไม่มีพาเลทหรือของสุมขวาง", "score5": "ทางหนีไฟและอุปกรณ์ฉุกเฉินเข้าถึงได้ทันที", "score3": "มีของวางใกล้ตู้ไฟแต่ไม่ขวาง", "score1": "มีพาเลท ลัง หรือเศษวัสดุ วางขวางถังดับเพลิง ตู้ไฟ หรือสุมบนชานพักบันได", "img5": "q50_s5.jpg", "img3": "q50_s3.jpg", "img1": "q50_s1.jpg"}, {"item_no": 51, "team": "Team 11: Epoxy Production / Epoxy Packing / Store / พื้นที่ข้างโรง Epoxy", "members": "Soonthorn, Wichit", "subject": "ข้อ 1/5: ความสะอาด Epoxy", "criteria": "พื้นรอบเครื่องผสม/จุดแพ็ค Epoxy ไม่มีคราบกาว/น้ำมัน หรือขยะทิ้งสุม", "score5": "พื้นรอบไลน์ Epoxy สะอาด", "score3": "มีคราบกาว/น้ำมันเล็กน้อยเฉพาะจุดเติมสาร", "score1": "พื้นมีคราบกาว/น้ำมันสะสม หรือมีขยะทิ้งกองไว้บนพื้น", "img5": "q51_s5.jpg", "img3": "q51_s3.jpg", "img1": "q51_s1.jpg"}, {"item_no": 52, "team": "Team 11: Epoxy Production / Epoxy Packing / Store / พื้นที่ข้างโรง Epoxy", "members": "Soonthorn, Wichit", "subject": "ข้อ 2/5: อุปกรณ์และเครื่องมือช่าง", "criteria": "เก็บเข้าที่หลังใช้งาน ไม่วางทิ้งเกะกะบนเครื่องจักร หรือกองบนพื้น", "score5": "โต๊ะและพื้นโล่ง เครื่องมือเก็บเข้าที่บนบอร์ด", "score3": "เครื่องมือวางบนโต๊ะระหว่างพักเบรก", "score1": "ประแจ เครื่องมือ หรือไม้กวาด วางทิ้งเกะกะบนเครื่องจักร หรือกองกับพื้น", "img5": "q52_s5.jpg", "img3": "q52_s3.jpg", "img1": "q52_s1.jpg"}, {"item_no": 53, "team": "Team 11: Epoxy Production / Epoxy Packing / Store / พื้นที่ข้างโรง Epoxy", "members": "Soonthorn, Wichit", "subject": "ข้อ 3/5: การจัดเรียง (Store Local)", "criteria": "ซ้อนสินค้าบนพาเลทหรือชั้น Rack ให้ปลอดภัย ตั้งตรง ไม่ยื่นล้ำ", "score5": "สินค้าจัดเรียงตั้งตรง เป็นระเบียบ", "score3": "กล่องซ้อนเหลื่อมกันเล็กน้อย", "score1": "สินค้าบน Rack วางยื่นล้ำออกมาเสี่ยงร่วง หรือซ้อนบนพาเลทเอียง", "img5": "q53_s5.jpg", "img3": "q53_s3.jpg", "img1": "q53_s1.jpg"}, {"item_no": 54, "team": "Team 11: Epoxy Production / Epoxy Packing / Store / พื้นที่ข้างโรง Epoxy", "members": "Soonthorn, Wichit", "subject": "ข้อ 4/5: ลาน/ทางเดินข้างโรงงาน", "criteria": "โล่ง 100% ไม่มีซากอุปกรณ์ พาเลทหัก หรือถังเคมีเปล่า ทิ้งสุม", "score5": "ลานข้างโรงงานโล่ง สะอาด", "score3": "มีของวางเรียงชั่วคราวเป็นระเบียบ", "score1": "มีซากอุปกรณ์ พาเลทหัก หรือถังเคมีเปล่า ทิ้งกองสุมกันอย่างไม่เป็นระเบียบ", "img5": "q54_s5.jpg", "img3": "q54_s3.jpg", "img1": "q54_s1.jpg"}, {"item_no": 55, "team": "Team 11: Epoxy Production / Epoxy Packing / Store / พื้นที่ข้างโรง Epoxy", "members": "Soonthorn, Wichit", "subject": "ข้อ 5/5: ที่จอดรถลาก (Parking)", "criteria": "รถโฟล์คลิฟต์ และแฮนด์พาเลท จอดในช่องจอดเสมอเมื่อไม่ใช้งาน", "score5": "รถลากทุกคันจอดใน Parking Area", "score3": "จอดรถลากไว้ใกล้จุดทำงาน(กำลังใช้งาน)", "score1": "จอดรถโฟล์คลิฟต์ หรือแฮนด์พาเลท ทิ้งขวางทางเดินสัญจร", "img5": "q55_s5.jpg", "img3": "q55_s3.jpg", "img1": "q55_s1.jpg"}, {"item_no": 56, "team": "Team 12: Rocfix / Sand Store / เต็นท์ใหม่ / ลาน IBC / ลานทิ้งขยะ", "members": "Amnard, Amphon, Wachirawut", "subject": "ข้อ 1/5: โรงทราย/Rocfix ความสะอาด", "criteria": "พื้นและรอบเครื่องจักร กวาดทำความสะอาด ไม่มีฝุ่นทรายสะสมหนา", "score5": "โรงทรายกวาดสะอาด เรียบร้อย", "score3": "มีฝุ่นทรายเล็กน้อยจากการทำงาน", "score1": "มีผงทราย ผงเคมี สะสมหนาบนพื้นและตามซอกเครื่องจักร ไม่ได้รับการกวาด", "img5": "q56_s5.jpg", "img3": "q56_s3.jpg", "img1": "q56_s1.jpg"}, {"item_no": 57, "team": "Team 12: Rocfix / Sand Store / เต็นท์ใหม่ / ลาน IBC / ลานทิ้งขยะ", "members": "Amnard, Amphon, Wachirawut", "subject": "ข้อ 2/5: การจัดเรียงถัง (ลาน IBC)", "criteria": "ถัง IBC และถังเคมี ซ้อนอย่างเป็นระเบียบ พื้นไม่มีคราบสารเคมีรั่วซึม", "score5": "ถัง IBC เรียงซ้อนตรง พื้นแห้งสะอาด", "score3": "มีถังยื่นจากแนวเล็กน้อย แต่ซ้อนตรง พื้นแห้ง ไม่มีรอยรั่ว", "score1": "ถังวางซ้อนกันไม่ได้ศูนย์เสี่ยงล้ม หรือมีคราบสารเคมีรั่วซึมนองพื้น", "img5": "q57_s5.jpg", "img3": "q57_s3.jpg", "img1": "q57_s1.jpg"}, {"item_no": 58, "team": "Team 12: Rocfix / Sand Store / เต็นท์ใหม่ / ลาน IBC / ลานทิ้งขยะ", "members": "Amnard, Amphon, Wachirawut", "subject": "ข้อ 3/5: ป้ายชี้บ่ง (ลาน IBC)", "criteria": "ถังเคมีและ IBC ทุกใบมีป้ายชื่อหรือแท็กสถานะชัดเจน (ไม่มีของนิรนาม)", "score5": "ถังทุกใบมีป้ายชื่อ/แท็กชัดเจน", "score3": "ป้ายชื่อหลุดลุ่ย เลือนลาง", "score1": "มีถังเคมีวางไว้โดยไม่มีป้ายบอกว่าคือสารอะไร (ของนิรนาม)", "img5": "q58_s5.jpg", "img3": "q58_s3.jpg", "img1": "q58_s1.jpg"}, {"item_no": 59, "team": "Team 12: Rocfix / Sand Store / เต็นท์ใหม่ / ลาน IBC / ลานทิ้งขยะ", "members": "Amnard, Amphon, Wachirawut", "subject": "ข้อ 4/5: การจัดเก็บ (เต็นท์ใหม่)", "criteria": "กระสอบ/ถังเคมีในเต็นท์ใหม่ วางบนพาเลท ไม่สัมผัสพื้น ไม่กองสุม", "score5": "ของในเต็นท์วางบนพาเลท จัดเรียงเป็นระเบียบ", "score3": "พาเลทวางไม่เป็นแถว", "score1": "วางกระสอบหรือถังกับพื้นโดยตรง หรือกองสุมกันอย่างไม่เป็นระเบียบ", "img5": "q59_s5.jpg", "img3": "q59_s3.jpg", "img1": "q59_s1.jpg"}, {"item_no": 60, "team": "Team 12: Rocfix / Sand Store / เต็นท์ใหม่ / ลาน IBC / ลานทิ้งขยะ", "members": "Amnard, Amphon, Wachirawut", "subject": "ข้อ 5/5: การจัดการผ้าใบ/พลาสติกคลุม", "criteria": "ไม่มีการนำผ้าใบสีฟ้า/พลาสติก มากองสุมคลุมของทิ้งไว้ตามมุมห้อง หรือวางพับไม่เรียบร้อยบนพื้น", "score5": "ผ้าใบ/พลาสติก คลุมสินค้ามิดชิด หรือพับเก็บ", "score3": "ผ้าใบคลุมสินค้าหลุดร่วงเล็กน้อย", "score1": "นำผ้าใบสีฟ้า หรือพลาสติก มากองสุมคลุมของทิ้งไว้ตามมุม หรือพับไม่เรียบร้อยสุมไว้บนพื้น", "img5": "q60_s5.jpg", "img3": "q60_s3.jpg", "img1": "q60_s1.jpg"}];
+
+    let currentItemObj = null;
+    let currentSlideIdx = 0; // 0 = Score 5, 1 = Score 3, 2 = Score 1
+    let touchStartX = 0;
+    let touchEndX = 0;
 
     function getTeamSlug(teamName) {
       const match = teamName.match(/Team\s*(\d+)/i);
@@ -521,7 +636,6 @@
 
       document.getElementById('resultCount').textContent = `แสดง ${filtered.length} จาก ${ITEMS.length} ข้อ`;
 
-      // Group by team preserving order
       const teamsMap = new Map();
       for (const it of filtered) {
         if (!teamsMap.has(it.team)) {
@@ -530,7 +644,6 @@
         teamsMap.get(it.team).items.push(it);
       }
 
-      // Render Pills for all teams in full dataset so navigation stays consistent
       const allTeams = Array.from(new Set(ITEMS.map(x => x.team)));
       const pillsEl = document.getElementById('teamPills');
       pillsEl.innerHTML = allTeams.map(t => {
@@ -567,24 +680,27 @@
               <div class="rubric-grid">
                 <div class="score-col s5">
                   <div class="score-hdr">✅ Score: 5 (ดีมาก)</div>
-                  <div class="photo-box" onclick="openModal('${it.img5}', '${escapeAttr(it.subject)} — 5 คะแนน (ดีมาก)', '${escapeAttr(it.score5)}')">
+                  <div class="photo-box" onclick="openModalByNo(${it.item_no}, 0)">
                     <img src="${it.img5}" alt="${escapeAttr(it.subject)} - 5 คะแนน" loading="lazy" />
+                    <span class="zoom-hint">🔍 ขยาย / ปัดเทียบ</span>
                   </div>
                   <div class="score-text">${it.score5}</div>
                 </div>
 
                 <div class="score-col s3">
                   <div class="score-hdr">⚠️ Score: 3 (พอใช้)</div>
-                  <div class="photo-box" onclick="openModal('${it.img3}', '${escapeAttr(it.subject)} — 3 คะแนน (พอใช้)', '${escapeAttr(it.score3)}')">
+                  <div class="photo-box" onclick="openModalByNo(${it.item_no}, 1)">
                     <img src="${it.img3}" alt="${escapeAttr(it.subject)} - 3 คะแนน" loading="lazy" />
+                    <span class="zoom-hint">🔍 ขยาย / ปัดเทียบ</span>
                   </div>
                   <div class="score-text">${it.score3}</div>
                 </div>
 
                 <div class="score-col s1">
                   <div class="score-hdr">❌ Score: 1 (ต้องปรับปรุง)</div>
-                  <div class="photo-box" onclick="openModal('${it.img1}', '${escapeAttr(it.subject)} — 1 คะแนน (ต้องปรับปรุง)', '${escapeAttr(it.score1)}')">
+                  <div class="photo-box" onclick="openModalByNo(${it.item_no}, 2)">
                     <img src="${it.img1}" alt="${escapeAttr(it.subject)} - 1 คะแนน" loading="lazy" />
+                    <span class="zoom-hint">🔍 ขยาย / ปัดเทียบ</span>
                   </div>
                   <div class="score-text">${it.score1}</div>
                 </div>
@@ -603,22 +719,96 @@
       return (str || '').replace(/'/g, "&#39;").replace(/"/g, "&quot;");
     }
 
-    function openModal(src, title, cap) {
-      document.getElementById('modalImg').src = src;
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalCap').textContent = cap;
+    function openModalByNo(itemNo, slideIdx) {
+      currentItemObj = ITEMS.find(x => x.item_no === itemNo);
+      if (!currentItemObj) return;
+      currentSlideIdx = slideIdx;
+      updateModalView();
       document.getElementById('imgModal').classList.add('open');
     }
 
-    function closeModal(ev) {
+    function setModalSlide(idx) {
+      currentSlideIdx = (idx + 3) % 3;
+      updateModalView();
+    }
+
+    function stepModal(delta) {
+      setModalSlide(currentSlideIdx + delta);
+    }
+
+    function updateModalView() {
+      if (!currentItemObj) return;
+      const slides = [
+        {
+          label: '✅ Score: 5 (ดีมาก)',
+          cls: 't5',
+          img: currentItemObj.img5,
+          cap: currentItemObj.score5
+        },
+        {
+          label: '⚠️ Score: 3 (พอใช้)',
+          cls: 't3',
+          img: currentItemObj.img3,
+          cap: currentItemObj.score3
+        },
+        {
+          label: '❌ Score: 1 (ต้องปรับปรุง)',
+          cls: 't1',
+          img: currentItemObj.img1,
+          cap: currentItemObj.score1
+        }
+      ];
+
+      const cur = slides[currentSlideIdx];
+      const topEl = document.getElementById('modalTop');
+      topEl.className = `modal-top ${cur.cls}`;
+      document.getElementById('modalTitle').textContent = `${currentItemObj.subject} — ${cur.label}`;
+      document.getElementById('modalImg').src = cur.img;
+      document.getElementById('modalCap').textContent = cur.cap;
+
+      for (let i = 0; i < 3; i++) {
+        const btn = document.getElementById(`tabBtn${i}`);
+        if (i === currentSlideIdx) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      }
+    }
+
+    function closeModal() {
       document.getElementById('imgModal').classList.remove('open');
     }
 
+    // Keyboard navigation (Escape, Left, Right)
     document.addEventListener('keydown', (e) => {
+      const modalOpen = document.getElementById('imgModal').classList.contains('open');
+      if (!modalOpen) return;
       if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowRight') stepModal(1);
+      if (e.key === 'ArrowLeft') stepModal(-1);
     });
+
+    // Touch swipe support inside modal
+    const swipeArea = document.getElementById('modalSwipeArea');
+    swipeArea.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    swipeArea.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchEndX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        if (diff < 0) {
+          stepModal(1); // Swipe left -> Next (5 -> 3 -> 1)
+        } else {
+          stepModal(-1); // Swipe right -> Prev (1 -> 3 -> 5)
+        }
+      }
+    }, { passive: true });
 
     renderManual();
   </script>
 </body>
 </html>
+Processed and analysed in code
